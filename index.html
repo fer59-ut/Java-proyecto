@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Línea del tiempo — Evolución del Internet</title>
+  <style>
+    :root{
+      --bg-1:#03102a; /* very dark blue */
+      --bg-2:#0b1a3a; /* dark blue */
+      --accent:#0ea5ff; /* light blue accent */
+      --card:#071634; /* card background */
+      --glass: rgba(255,255,255,0.03);
+      --text:#e6f0ff;
+      --muted:#9fb7d9;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(180deg,var(--bg-1),var(--bg-2));
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;
+    }
+
+    .container{width:100%;max-width:1100px}
+
+    header{
+      display:flex;align-items:center;gap:18px;margin-bottom:28px;
+    }
+    .moon{
+      width:78px;height:78px;display:flex;align-items:center;justify-content:center;position:relative;
+    }
+    .moon svg{filter:drop-shadow(0 6px 14px rgba(14,165,255,0.08));}
+    .moon .crater{opacity:0.12}
+    h1{font-size:1.6rem;margin:0}
+    p.lead{margin:4px 0 0;color:var(--muted)}
+
+    /* Timeline */
+    .timeline{
+      position:relative;padding:30px 0 80px;
+    }
+    .timeline::before{
+      content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);width:4px;height:100%;background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));border-radius:4px;}
+
+    .card{
+      position:relative;width:46%;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);backdrop-filter: blur(6px);border-radius:12px;margin:18px 0;cursor:pointer;transition:transform 200ms ease, box-shadow 200ms ease;
+    }
+    .card:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(2,6,23,0.6)}
+
+    .left{left:0;margin-right:4%;}
+    .right{margin-left:4%;left:54%;}
+    .card::after{
+      content:"";position:absolute;top:20px;width:14px;height:14px;background:var(--accent);border-radius:50%;box-shadow:0 0 18px rgba(14,165,255,0.16);right:-38px;}
+    .right::after{left:-38px;}
+
+    .date{font-weight:600;color:var(--accent);font-size:0.92rem}
+    .title{font-size:1.05rem;margin:8px 0}
+    .summary{color:var(--muted);font-size:0.95rem}
+
+    /* Responsive alternate layout */
+    @media (max-width:900px){
+      .card{width:100%;left:0 !important;margin-left:0;margin-right:0}
+      .card::after{right:calc(50% - 7px);left:auto}
+      .timeline::before{left:20px;transform:none;width:3px}
+    }
+
+    /* Modal */
+    .overlay{position:fixed;inset:0;background:linear-gradient(180deg, rgba(1,8,20,0.6), rgba(1,8,20,0.85));display:none;align-items:center;justify-content:center;padding:20px;z-index:40}
+    .overlay.open{display:flex}
+    .modal{width:100%;max-width:760px;background:linear-gradient(180deg, rgba(5,18,40,0.9), rgba(3,12,30,0.95));border-radius:14px;padding:22px;border:1px solid rgba(255,255,255,0.04);box-shadow:0 20px 60px rgba(2,8,30,0.7)}
+    .modal .meta{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .modal h2{margin:0}
+    .close-btn{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:6px 10px;border-radius:8px;color:var(--muted);cursor:pointer}
+    .modal .content{margin-top:12px;color:var(--muted);line-height:1.5}
+
+    footer{margin-top:20px;color:var(--muted);font-size:0.9rem}
+
+    /* small dot markers on centerline for each item */
+    .marker{position:absolute;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid rgba(255,255,255,0.03);box-shadow:0 0 18px rgba(14,165,255,0.04)}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="moon" aria-hidden="true">
+        <!-- stylized moon SVG -->
+        <svg viewBox="0 0 100 100" width="78" height="78" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Luna">
+          <defs>
+            <radialGradient id="g1" cx="30%" cy="30%">
+              <stop offset="0%" stop-color="#bfe9ff" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#7fbfff" stop-opacity="0.25"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="40" fill="url(#g1)"/>
+          <circle class="crater" cx="36" cy="42" r="6" fill="#02314a"/>
+          <circle class="crater" cx="62" cy="34" r="4" fill="#02314a"/>
+          <circle class="crater" cx="56" cy="60" r="3" fill="#02314a"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Línea del tiempo — Evolución del Internet</h1>
+        <p class="lead">Haz clic en cualquier tarjeta para ver más información. Colores en azul oscuro y diseño responsivo.</p>
+      </div>
+    </header>
+
+    <section class="timeline" id="timeline">
+
+      <!-- marker positions will be synced with JS -->
+
+      <article class="card left" data-date="1969" data-title="ARPANET (1969)" data-content="ARPANET fue la primera red en implementar el protocolo TCP/IP y conectó universidades y laboratorios en EEUU, sentando las bases de lo que sería Internet. Fundada por ARPA (ahora DARPA).">
+        <div class="date">1969</div>
+        <div class="title">ARPANET</div>
+        <div class="summary">Primer prototipo de red en paquete conmutado — inicio de la era de redes académicas.</div>
+      </article>
+
+      <div class="marker" style="top:64px"></div>
+
+      <article class="card right" data-date="1983" data-title="TCP/IP (1983)" data-content="En 1983 ARPANET adoptó el conjunto de protocolos TCP/IP como estándar, permitiendo la interconexión de redes heterogéneas y la expansión global.">
+        <div class="date">1983</div>
+        <div class="title">Adopción de TCP/IP</div>
+        <div class="summary">El lenguaje estándar para la comunicación entre redes.</div>
+      </article>
+
+      <div class="marker" style="top:160px"></div>
+
+      <article class="card left" data-date="1989-1991" data-title="World Wide Web (1989-1991)" data-content="Tim Berners-Lee propuso la World Wide Web en 1989 y lanzó el primer navegador/servidor en 1991. Esto facilitó la publicación y acceso a documentos mediante URLs y HTML.">
+        <div class="date">1989 - 1991</div>
+        <div class="title">World Wide Web</div>
+        <div class="summary">Navegación y páginas conectadas por hiperenlaces.</div>
+      </article>
+
+      <div class="marker" style="top:260px"></div>
+
+      <article class="card right" data-date="1993" data-title="Mosaic y navegadores (1993)" data-content="Navegadores gráficos como Mosaic popularizaron la Web entre el público general, haciendo fácil ver imágenes y texto en la misma página. Esto aceleró la adopción masiva.">
+        <div class="date">1993</div>
+        <div class="title">Navegadores gráficos</div>
+        <div class="summary">Internet empieza a ser amigable para el público.</div>
+      </article>
+
+      <div class="marker" style="top:350px"></div>
+
+      <article class="card left" data-date="2000s" data-title="Banda ancha y Wi‑Fi (2000s)" data-content="La llegada de la banda ancha doméstica, Wi‑Fi y conexiones más rápidas transformó el uso del Internet: streaming de audio/video, juegos en línea y mayor consumo de datos.">
+        <div class="date">2000s</div>
+        <div class="title">Banda ancha y Wi‑Fi</div>
+        <div class="summary">Mayor velocidad posibilita nuevos servicios multimedia.</div>
+      </article>
+
+      <div class="marker" style="top:450px"></div>
+
+      <article class="card right" data-date="2004" data-title="Web 2.0 & redes sociales (2004)" data-content="Con el auge de plataformas sociales y apps interactivas surgió la Web 2.0: contenido generado por usuarios, redes sociales, blogs y aplicaciones web ricas. Ejemplos: Facebook, YouTube.">
+        <div class="date">2004+</div>
+        <div class="title">Web 2.0 y redes sociales</div>
+        <div class="summary">Internet se vuelve colaborativo y social.</div>
+      </article>
+
+      <div class="marker" style="top:540px"></div>
+
+      <article class="card left" data-date="2007" data-title="Internet móvil y smartphones (2007)" data-content="La llegada del iPhone (2007) y otros smartphones cambió el patrón de uso: acceso permanente, apps nativas y mucho más tráfico móvil.">
+        <div class="date">2007</div>
+        <div class="title">Internet móvil</div>
+        <div class="summary">Conexión desde cualquier lugar a través de dispositivos móviles.</div>
+      </article>
+
+      <div class="marker" style="top:640px"></div>
+
+      <article class="card right" data-date="2006+" data-title="Cloud & servicios en la nube" data-content="Servicios de computación en la nube (IaaS/PaaS/SaaS) permitieron escalar aplicaciones y almacenar grandes volúmenes de datos con facilidad. Ejemplos tempranos: AWS (2006).">
+        <div class="date">2006+</div>
+        <div class="title">Cloud Computing</div>
+        <div class="summary">La infraestructura se transforma en servicio.</div>
+      </article>
+
+      <div class="marker" style="top:740px"></div>
+
+      <article class="card left" data-date="2010s-2020s" data-title="IA, Web3 y el Internet moderno" data-content="Avances en inteligencia artificial, aprendizaje automático, criptomonedas y tecnologías descentralizadas están moldeando la siguiente etapa: búsquedas más inteligentes, servicios personalizados y nuevas arquitecturas.">
+        <div class="date">2010s - 2020s</div>
+        <div class="title">IA, Web3 y más</div>
+        <div class="summary">Servicios más inteligentes y nuevas ideas de descentralización.</div>
+      </article>
+
+      <div class="marker" style="top:850px"></div>
+
+    </section>
+
+
+  <!-- Modal overlay -->
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="meta">
+        <h2 id="modal-title">Título</h2>
+        <button class="close-btn" id="closeBtn">Cerrar</button>
+      </div>
+      <p class="date" id="modal-date">Año</p>
+      <div class="content" id="modal-content">Descripción</div>
+    </div>
+  </div>
+
+  <script>
+    // JS para manejar clicks en tarjetas y abrir modal
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const cards = Array.from(document.querySelectorAll('.card'));
+      const overlay = document.getElementById('overlay');
+      const modalTitle = document.getElementById('modal-title');
+      const modalDate = document.getElementById('modal-date');
+      const modalContent = document.getElementById('modal-content');
+      const closeBtn = document.getElementById('closeBtn');
+
+      cards.forEach((card, i)=>{
+        card.addEventListener('click', ()=>{
+          const title = card.dataset.title || card.querySelector('.title').textContent;
+          const date = card.dataset.date || card.querySelector('.date').textContent;
+          const content = card.dataset.content || card.querySelector('.summary').textContent;
+          modalTitle.textContent = title;
+          modalDate.textContent = date;
+          modalContent.textContent = content;
+          overlay.classList.add('open');
+          overlay.setAttribute('aria-hidden','false');
+        });
+
+        // position markers roughly aligned with cards (progressive enhancement)
+        const marker = document.querySelectorAll('.marker')[i];
+        if(marker){
+          // try to place marker vertically near the card
+          const rect = card.getBoundingClientRect();
+          // compute approximate top relative to the timeline container
+          const containerTop = document.getElementById('timeline').getBoundingClientRect().top + window.scrollY;
+          const cardTop = card.getBoundingClientRect().top + window.scrollY;
+          marker.style.top = (cardTop - containerTop + 24) + 'px';
+        }
+      });
+
+      // close handlers
+      closeBtn.addEventListener('click', ()=>{ overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); });
+      overlay.addEventListener('click', (e)=>{ if(e.target===overlay) { overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); } });
+      document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') { overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); }});
+
+      // adjust markers on resize (so they remain in decent position)
+      window.addEventListener('resize', ()=>{
+        const containerTop = document.getElementById('timeline').getBoundingClientRect().top + window.scrollY;
+        document.querySelectorAll('.card').forEach((card,i)=>{
+          const marker = document.querySelectorAll('.marker')[i];
+          if(marker){
+            const cardTop = card.getBoundingClientRect().top + window.scrollY;
+            marker.style.top = (cardTop - containerTop + 24) + 'px';
+          }
+        });
+      });
+
+    });
+  </script>
+</body>
+</html>
